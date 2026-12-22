@@ -181,6 +181,19 @@ def test_answers(browser, send, con):
     assert [r[0] for r in con.execute("SELECT label FROM review_log ORDER BY id")] == ["scab", "healthy", None]
 
 
+def test_problem_the_model_missed_gets_a_pin(browser, send):
+    send(package(manifest([frame(1, "healthy", 0.99)])))
+    b = browser("grower")
+    assert b.get("/api/scans/1/map").json["places"] == []
+    b.post("/detections/1/answer", {"label": "scab"})
+    data = b.get("/api/scans/1/map").json
+    assert (data["red"], data["orange"], len(data["pins"])) == (0, 1, 1)
+    assert "A person saw a problem here" in b.get("/detections/1").text
+    assert "Nothing left to review" in b.get("/review").text  # it already has its answer
+    b.post("/detections/1/answer", {"label": ""})
+    assert b.get("/api/scans/1/map").json["places"] == []
+
+
 def test_every_result_shows_confidence_and_disclaimer(browser, send):
     """FR-12, NFR-17."""
     send(package(manifest([frame(1, "scab", 1.0), frame(2, "healthy", 0.99)])))

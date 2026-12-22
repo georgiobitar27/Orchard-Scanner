@@ -71,17 +71,17 @@ def static(filename):
 
 def result_key(d):
     """The headline of one result."""
+    if d["class"] == "healthy" and d["feedback"] == "confirmed":
+        return "result.missed"
     if d["pin"]:
         return "result." + d["pin"]
-    if d["feedback"] == "confirmed":
-        return "result.missed"
     # A confidently healthy photo never had a pin, so there was nothing to reject.
     return "result.rejected" if d["feedback"] == "rejected" and d["class"] != "healthy" else "result.none"
 
 
 def why_key(d, threshold):
     """Which sentence explains the colour of this result."""
-    if d["pin"] is None and d["feedback"] == "confirmed":
+    if d["class"] == "healthy" and d["confidence"] >= threshold and d["feedback"] == "confirmed":
         return "why.missed"
     if d["feedback"] == "rejected":
         return "why.rejected"

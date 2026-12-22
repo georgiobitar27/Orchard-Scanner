@@ -47,6 +47,9 @@ Opening a place gives the leaf photo most of the screen, on a phone and on a lap
   rule then always does the safe thing, and every answer gives a clear label for retraining.
 - **Confirming does not change the colour.** The fixed rule colours by class and confidence. A
   confirmed orange pin stays orange, gains a tick, and leaves the review queue.
+- **A problem the model missed gets an orange pin.** Georgio's decision, December 2026, and an addition to the rule
+  in the Part 1 report: if the model is confident a leaf is healthy but a person sees a problem, the map shows it.
+  Orange, not red, because red means the model itself is confident it is scab.
 - **Times without a zone** are read as Lebanon time and stored as UTC. Times with an offset are also accepted.
 - **Repeat uploads** of the same scan return 200 and change nothing. The same ID with different
   contents is refused (409). A scan the user deleted is not accepted again (410).

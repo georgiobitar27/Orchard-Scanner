@@ -16,6 +16,8 @@ from orchard.rules import feedback_for, pin_for
     ("scab", 0.99, "rejected", None),
     ("other_disease", 0.99, "rejected", None),
     ("healthy", 0.50, "rejected", None),
+    ("healthy", 0.99, "confirmed", "orange"), # a person saw a problem the model missed
+    ("healthy", 0.99, "rejected", None),      # a person agrees that the leaf is healthy
     ("scab", 0.95, "confirmed", "red"),
     ("scab", 0.60, "confirmed", "orange"),    # confirming does not change the colour
 ])

@@ -15,7 +15,7 @@ Part 1 (research, design, model experiments) is finished. This is Part 2: due as
 - `docs/images/`: architecture, use cases, scan activity, wearable layout
 
 ## Fixed decisions
-- **Pin rule.** Rejected by a user: no pin. Otherwise `other_disease`, or any class below the threshold: orange, "needs review". Otherwise `scab`: red. Otherwise healthy: no pin, but stored and counted. A low-confidence *healthy* image is therefore orange.
+- **Pin rule.** Rejected by a user: no pin. Otherwise `other_disease`, or any class below the threshold: orange, "needs review". Otherwise `scab`: red. Otherwise healthy: orange if a person confirmed a problem on it (added December 2026, not in the Part 1 report), else no pin, but stored and counted. A low-confidence *healthy* image is therefore orange.
 - **Threshold** is 0.90 by default and configurable. It was measured: a disease the model never saw was missed 11.8% of the time at 0.90, against 22.8% at 0.70, for 5.8% false alarms on healthy leaves.
 - **Classes** are `healthy`, `scab`, `other_disease`. There are no mite or worm classes: no training data exists, so they should surface as "needs review".
 - **Screening aid, never a diagnosis.** Every result shows its confidence and says an expert must confirm it. Never name a pesticide or a dose. Never invent agronomic advice, in either language; leave a marked placeholder for an agronomist to fill.

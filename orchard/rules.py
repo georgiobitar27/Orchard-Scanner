@@ -21,6 +21,8 @@ def pin_for(cls, confidence, threshold, feedback=None):
         return ORANGE
     if cls == "scab":
         return RED
+    if feedback == "confirmed":
+        return ORANGE  # the model was sure the leaf is healthy, but a person saw a problem on it
     return None  # confidently healthy: stored and counted, but not shown on the map
 
 
