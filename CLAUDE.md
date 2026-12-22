@@ -5,7 +5,7 @@ Georgio Bitar's Computer Science graduation project (Arab Open University, Leban
 
 Part 1 (research, design, model experiments) is finished. This is Part 2: due as a working demo with field tests in June 2027. The Pi hardware has not arrived, so everything is tested with simulated scans.
 
-**The task: rebuild the dashboard properly.** `reference/v0.1/` is a working first draft. Learn from it, but do not extend it or copy its layout.
+**The dashboard has been rebuilt** (December 2026) and replaces the first draft, v0.1. The old code was removed; it is still in the first commit, `83f4808`, under `reference/v0.1/`.
 
 ## Read before planning
 - `docs/requirements.md`: what the dashboard must do, with IDs and priorities

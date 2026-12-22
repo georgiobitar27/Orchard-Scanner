@@ -1,6 +1,6 @@
 # Lessons from v0.1
 
-The old code is in `reference/v0.1/`. Its two scripts moved to `tools/`.
+The old code was removed after the rebuild. It is still in the first commit: `git show 83f4808:reference/v0.1/app.py`. Its two scripts moved to `tools/`.
 
 ## Worth keeping
 - Validating the whole package before writing anything

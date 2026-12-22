@@ -1,4 +1,0 @@
-flask>=3.0
-pillow>=10.0
-# Only needed for real predictions in tools/make_fake_scan.py --model:
-# ultralytics
