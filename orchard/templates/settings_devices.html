@@ -1,0 +1,19 @@
+{% extends 'settings_base.html' %}
+{% block settings %}
+{% if fresh %}<div class="secret" role="alert"><p>{{ t('dev.token', who=fresh.who) }}</p><code dir="ltr">{{ fresh.token }}</code><p class="small">{{ t('dev.token_note') }}</p></div>{% endif %}
+<section class="card"><h2>{{ t('set.devices') }}</h2><p>{{ t('dev.help') }}</p>
+  <ul class="rows">{% for d in devices %}<li class="{{ '' if d.active else 'off' }}">
+    <div><b><bdi>{{ d.device_id }}</bdi></b> <small>{{ t('dev.owner') }}: {{ d.owner }}{% if not d.active %} · {{ t('dev.revoked') }}{% endif %}</small>
+    <small>{{ t('dev.seen', when=day(d.last_seen_at)) if d.last_seen_at else t('dev.never') }}</small></div>
+    <form method="post" class="button-row">{{ m.csrf() }}<input type="hidden" name="id" value="{{ d.id }}">
+      <button class="small" name="do" value="renew">{{ t('dev.renew') }}</button>
+      {% if d.active %}<button class="small danger" name="do" value="revoke">{{ t('dev.revoke') }}</button>{% endif %}</form></li>
+  {% else %}<li class="muted">{{ t('dev.none') }}</li>{% endfor %}</ul>
+</section>
+<form method="post" class="card stack narrow">{{ m.csrf() }}
+  <h2>{{ t('dev.add') }}</h2>
+  <label>{{ t('dev.id') }}<input name="device_id" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,63}" dir="ltr" placeholder="wearable-01"><small>{{ t('dev.id_rule') }}</small></label>
+  <label>{{ t('dev.owner') }}<select name="owner">{% for u in owners %}<option value="{{ u.id }}">{{ u.display_name }}</option>{% endfor %}</select></label>
+  <button class="primary" name="do" value="add">{{ t('dev.create') }}</button>
+</form>
+{% endblock %}

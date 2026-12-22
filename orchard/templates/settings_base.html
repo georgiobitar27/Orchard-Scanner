@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.settings') }}{% endblock %}
+{% block main %}
+<div class="page wide settings">
+  <h1>{{ t('nav.settings') }}</h1>
+  {% if not user.must_change_password %}
+  <nav class="sub-nav" aria-label="{{ t('nav.settings') }}">
+    <a href="{{ url_for('admin.account') }}"{% if request.endpoint == 'admin.account' %} aria-current="page"{% endif %}>{{ t('set.account') }}</a>
+    <a href="{{ url_for('admin.detection_settings') }}"{% if request.endpoint == 'admin.detection_settings' %} aria-current="page"{% endif %}>{{ t('set.detection') }}</a>
+    {% if can('admin') %}{% for e, k in (('admin.users', 'set.users'), ('admin.devices', 'set.devices'), ('admin.orchards', 'set.orchards'), ('admin.activity', 'set.activity')) %}
+    <a href="{{ url_for(e) }}"{% if request.endpoint == e or (e == 'admin.users' and request.endpoint == 'admin.edit_user') %} aria-current="page"{% endif %}>{{ t(k) }}</a>{% endfor %}{% endif %}
+    <a href="{{ url_for('pages.photos') }}" class="phone-only">{{ t('nav.photos') }}</a>
+    {% if can('upload') %}<a href="{{ url_for('pages.upload') }}" class="phone-only">{{ t('nav.upload') }}</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% block settings %}{% endblock %}
+</div>
+{% endblock %}

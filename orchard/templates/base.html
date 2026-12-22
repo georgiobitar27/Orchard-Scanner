@@ -1,0 +1,52 @@
+{% import '_macros.html' as m with context -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#10382b">
+  <title>{% block title %}{% endblock %} · {{ t('app.name') }}</title>
+  <link rel="icon" href="{{ static('img/icon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/readex-pro-' ~ ('arabic' if lang == 'ar' else 'latin') ~ '-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ static('style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">{{ t('nav.skip') }}</a>
+{% set here = request.endpoint %}
+<header class="top">
+  <a class="brand" href="{{ url_for('pages.map_page') }}">{{ m.logo() }}<span>{{ t('app.name') }}</span></a>
+  {% if user and not user.must_change_password %}
+  <nav class="main-nav" aria-label="{{ t('nav.main') }}">
+    {% for endpoint, name, also in nav %}
+    <a href="{{ url_for(endpoint) }}" class="nav-{{ name }}"{% if here == endpoint or here in also %} aria-current="page"{% endif %}>
+      {{ m.icon(name) }}<span>{{ t('nav.' ~ name) }}</span>
+      {%- if name == 'review' and todo %}<b class="count" aria-label="{{ tn('n.todo', todo) }}">{{ todo if todo < 1000 else '999+' }}</b>{% endif %}
+    </a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  <div class="top-end">
+    <form method="post" action="{{ url_for('auth.set_language') }}">{{ m.csrf() }}
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      {% if lang == 'ar' %}<button class="lang" name="lang" value="en" lang="en" dir="ltr">English</button>
+      {% else %}<button class="lang" name="lang" value="ar" lang="ar" dir="rtl">العربية</button>{% endif %}
+    </form>
+    {% if user %}
+    <form method="post" action="{{ url_for('auth.logout') }}" class="logout">{{ m.csrf() }}
+      <button class="lang" title="{{ user.display_name }}">{{ m.icon('logout') }}<span>{{ t('nav.logout') }}</span></button>
+    </form>
+    {% endif %}
+  </div>
+</header>
+<p id="offline" class="offline" role="status" hidden>{{ t('state.offline') }}</p>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for kind, text in messages %}<p class="flash {{ kind }}" role="status">{{ text }}</p>{% endfor %}
+{% endwith %}
+<main id="main">{% block main %}{% endblock %}</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="{{ static('js/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

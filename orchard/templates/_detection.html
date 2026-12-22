@@ -1,0 +1,69 @@
+{# One photo with everything behind it (FR-11). Used inside the map panel, in the review queue
+   and as a page of its own, so the three can never disagree. #}
+{% import '_macros.html' as m with context %}
+<article class="leaf {{ d.pin or 'none' }}" data-id="{{ d.id }}">
+  <figure class="photo">
+    {% if d.image_path %}
+    <a href="{{ url_for('api.photo', frame_pk=d.frame_pk) }}" target="_blank" rel="noopener"><img src="{{ url_for('api.photo', frame_pk=d.frame_pk) }}" alt="{{ t('photo.alt') }}"></a>
+    {% else %}
+    <p class="no-photo">{{ t('photo.deleted' if d.image_deleted_at else 'photo.none') }}</p>
+    {% endif %}
+    {% if d.blurred %}<figcaption class="badge">{{ t('photo.blurred') }}</figcaption>{% endif %}
+  </figure>
+
+  <div class="leaf-body">
+    <div class="result">
+      <h2>{{ m.mark(d.pin) }}{{ t(result_key(d)) }}</h2>
+      <p>{{ t('result.model', cls=t('class.' ~ d['class'])) }} <strong><bdi>{{ pct(d.confidence) }}</bdi></strong></p>
+      <svg class="meter" role="img" aria-label="{{ t('result.meter', c=pct(d.confidence), t=limit(threshold)) }}">
+        <rect class="track" width="100%" height="8" y="4" rx="4"/><rect class="fill" width="{{ (d.confidence * 100) | round(1) }}%" height="8" y="4" rx="4"/>
+        <rect class="limit" x="{{ (threshold * 100) | round(1) }}%" width="2" height="16"/>
+      </svg>
+      <p class="small">{{ t(why_key(d, threshold), t=limit(threshold)) }}</p>
+      <p class="aid">{{ t('aid.long') }}</p>
+    </div>
+
+    <form method="post" action="{{ url_for('pages.answer', detection_id=d.id) }}" class="answer" data-answer>
+      {{ m.csrf() }}{% if queue %}<input type="hidden" name="queue" value="{{ queue }}">{% endif %}
+      <h3>{{ t('answer.ask') }}</h3>
+      <div class="answers">
+        {% for label, key in (('scab', '1'), ('other_disease', '2'), ('healthy', '3')) %}
+        <button name="label" value="{{ label }}" data-key="{{ key }}"{% if d.label == label %} aria-pressed="true"{% endif %}>
+          {{ m.mark({'scab': 'red', 'other_disease': 'orange'}.get(label)) }}
+          <span><b>{{ t('answer.' ~ label) }}</b>{% if d.pin %}<small>{{ t('answer.reject' if label == 'healthy' else 'answer.confirm') }}</small>{% endif %}</span></button>
+        {% endfor %}
+      </div>
+      {% if d.label %}
+      <p class="answered">{{ m.icon('check') }}<span>{{ t('answer.by', who=d.reviewer or '?', role=t('role.' ~ d.reviewer_role) if d.reviewer_role else '', when=day(d.reviewed_at)) }}</span>
+        <button name="label" value="" class="link">{{ t('answer.undo') }}</button></p>
+      {% endif %}
+    </form>
+
+    <dl class="facts">
+      <div><dt>{{ t('fact.time') }}</dt><dd>{{ day(d.captured_at) }}, <bdi>{{ clock(d.captured_at, seconds=true) }}</bdi></dd></div>
+      <div><dt>{{ t('fact.camera') }}</dt><dd>{{ t('camera.' ~ d.camera) }}</dd></div>
+      <div><dt>{{ t('fact.place') }}</dt><dd>
+        {%- if d.lat is not none %}<bdi dir="ltr">{{ '%.5f, %.5f' | format(d.lat, d.lon) }}</bdi><small>{{ t('fact.place_note.' ~ d.camera) }}</small>
+        {%- else %}{{ t('fact.no_gps') }}{% endif %}</dd></div>
+      <div><dt>{{ t('fact.orchard') }}</dt><dd>{{ d.orchard_name }} {{ m.simulated(d) }}</dd></div>
+      <div><dt>{{ t('fact.model') }}</dt><dd><bdi dir="ltr">{{ d.model or '–' }}</bdi></dd></div>
+    </dl>
+
+    {% if advice %}
+    <section class="advice-box">
+      <h3>{{ t('advice.about', what=t('class.' ~ advice.name)) }}</h3>
+      <p>{{ advice['description_' ~ lang] }}</p>
+      {% if advice['advice_' ~ lang] %}<p class="prose">{{ advice['advice_' ~ lang] }}</p>
+      {% else %}<p class="placeholder">{{ t('advice.placeholder') }}</p>{% endif %}
+      <a href="{{ url_for('pages.advice') }}">{{ t('advice.more') }}</a>
+    </section>
+    {% endif %}
+
+    {% if d.image_path and can('delete') %}
+    <details class="danger-zone"><summary>{{ m.icon('trash') }}{{ t('photo.delete') }}</summary>
+      <form method="post" action="{{ url_for('pages.delete_photo', frame_pk=d.frame_pk) }}" data-delete-photo>{{ m.csrf() }}
+        <p>{{ t('photo.delete_ask') }}</p><button class="danger">{{ t('photo.delete_yes') }}</button></form>
+    </details>
+    {% endif %}
+  </div>
+</article>

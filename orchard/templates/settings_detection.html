@@ -1,0 +1,19 @@
+{% extends 'settings_base.html' %}
+{% block settings %}
+<form method="post" class="card stack">{{ m.csrf() }}
+  <h2>{{ t('thr.title') }}</h2>
+  <p>{{ t('thr.help') }}</p>
+  <div class="threshold">
+    <output id="thr-out" for="threshold">{{ (threshold * 100) | round | int }}%</output>
+    <input type="range" name="threshold" id="threshold" min="50" max="99" step="1" value="{{ (threshold * 100) | round | int }}" aria-label="{{ t('thr.title') }}"{% if not can('admin') %} disabled{% endif %} data-preview="{{ url_for('admin.threshold_preview') }}">
+    <p class="ends"><span>{{ t('thr.low') }}</span><span>{{ t('thr.high') }}</span></p>
+  </div>
+  <p class="preview">{{ m.mark('red') }}<b id="p-red">{{ preview.red }}</b> {{ t('pin.red') }} {{ m.mark('orange') }}<b id="p-orange">{{ preview.orange }}</b> {{ t('pin.orange') }} <span class="muted">{{ t('thr.all_scans') }}</span></p>
+  <p class="aid">{{ t('thr.measured') }}</p>
+  <h2>{{ t('up.title') }}</h2>
+  <label class="narrow">{{ t('up.max') }}<input type="number" name="max_upload_mb" min="10" max="8000" value="{{ max_upload_mb }}" dir="ltr"{% if not can('admin') %} disabled{% endif %}></label>
+  <p class="muted">{{ t('up.zone', zone=zone) }}</p>
+  {% if can('admin') %}<button class="primary">{{ t('form.save') }}</button>{% else %}<p class="muted">{{ t('thr.admin_only') }}</p>{% endif %}
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ static('js/threshold.js') }}" defer></script>{% endblock %}

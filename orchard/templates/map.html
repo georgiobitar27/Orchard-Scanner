@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.map') }}{% endblock %}
+{% block body_class %}map-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block main %}
+{% if not scan %}
+<div class="page"><div class="empty">
+  <img src="{{ static('img/orchard.svg') }}" alt="">
+  <h1>{{ t('empty.title') }}</h1>
+  <p>{{ t('empty.upload' if can('upload') else 'empty.ask') }}</p>
+  {% if can('upload') %}<a class="button primary" href="{{ url_for('pages.upload') }}">{{ m.icon('upload') }}{{ t('nav.upload') }}</a>{% endif %}
+</div></div>
+{% else %}
+<div class="mapview" id="mapview">
+  <section class="panel" id="panel">
+    <div id="list-view">
+      {% call m.orchard_picker(orchards, orchard) %}
+      <label>{{ t('pick.scan') }}
+        <select name="scan">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == scan.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select>
+      </label>
+      {% endcall %}
+      <div class="headline" aria-live="polite">
+        <h1 id="headline">{{ t('map.loading') }}</h1>
+        <p id="subline">{{ m.simulated(scan) }} <span id="sub-text"></span></p>
+      </div>
+      <div class="chips" role="group" aria-label="{{ t('map.filter') }}">
+        <button type="button" class="chip" data-kind="red" aria-pressed="true">{{ m.mark('red') }}{{ t('pin.red') }} <b id="n-red">–</b></button>
+        <button type="button" class="chip" data-kind="orange" aria-pressed="true">{{ m.mark('orange') }}{{ t('pin.orange') }} <b id="n-orange">–</b></button>
+        <button type="button" class="chip" id="sort" aria-pressed="false" hidden>{{ t('map.nearest') }}</button>
+      </div>
+      <div id="notes"></div>
+      <ol id="places" class="places"></ol>
+      <div id="state" class="state"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <p class="aid">{{ t('aid.long') }}</p>
+    </div>
+    <div id="place-view" hidden>
+      <div class="place-bar">
+        <button type="button" id="close-place" class="quiet">{{ m.icon('back') }}{{ t('map.back') }}</button>
+        <strong id="place-title"></strong>
+      </div>
+      <div class="stepper" id="stepper">
+        <button type="button" id="prev-photo" class="quiet" aria-label="{{ t('photo.prev') }}">{{ m.icon('back') }}</button>
+        <span id="photo-count"></span>
+        <button type="button" id="next-photo" class="quiet" aria-label="{{ t('photo.next') }}">{{ m.icon('next') }}</button>
+      </div>
+      <div id="leaf" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="map-side">
+    <div class="map-wrap">
+      <div id="map" dir="ltr" role="application" aria-label="{{ t('map.aria') }}"></div>
+      <button type="button" id="locate" class="locate" aria-pressed="false">{{ m.icon('locate') }}<span>{{ t('map.locate') }}</span></button>
+      <p id="map-note" class="map-note" hidden></p>
+    </div>
+    <figure class="strip">
+      <figcaption><strong>{{ t('strip.title') }}</strong> <span>{{ t('strip.help') }}</span></figcaption>
+      <div id="strip"></div>
+    </figure>
+  </section>
+</div>
+<script type="application/json" id="page-data">{{ page_data | tojson }}</script>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if scan %}
+<script src="{{ static('vendor/leaflet/leaflet.js') }}" defer></script>
+<script src="{{ static('js/mapbase.js') }}" defer></script>
+<script src="{{ static('js/map.js') }}" defer></script>
+{% endif %}{% endblock %}

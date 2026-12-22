@@ -1,0 +1,18 @@
+{% extends 'settings_base.html' %}
+{% block settings %}
+{% if fresh %}<div class="secret" role="alert"><p>{{ t('users.temp', who=fresh.who) }}</p><code dir="ltr">{{ fresh.password }}</code><p class="small">{{ t('users.temp_note') }}</p></div>{% endif %}
+<section class="card"><h2>{{ t('set.users') }}</h2>
+  <ul class="rows">{% for u in users %}<li class="{{ '' if u.active else 'off' }}">
+    <div><b>{{ u.display_name }}</b> <small><bdi>{{ u.username }}</bdi> · {{ t('role.' ~ u.role) }}{% if not u.active %} · {{ t('users.off') }}{% endif %}</small>
+    <small>{{ t('users.sees_all') if u.role == 'admin' else (u.orchards or t('users.sees_none')) }}</small></div>
+    <a class="button small" href="{{ url_for('admin.edit_user', user_id=u.id) }}">{{ t('form.edit') }}</a></li>{% endfor %}</ul>
+</section>
+<form method="post" class="card stack narrow">{{ m.csrf() }}
+  <h2>{{ t('users.add') }}</h2>
+  <label>{{ t('users.name') }}<input name="display_name" required maxlength="80" value="{{ form.display_name }}"></label>
+  <label>{{ t('login.username') }}<input name="username" required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" dir="ltr" autocapitalize="none" autocomplete="off" value="{{ form.username }}"><small>{{ t('users.name_rule') }}</small></label>
+  <label>{{ t('users.role') }}<select name="role">{% for r in roles %}<option value="{{ r }}"{% if form.role == r %} selected{% endif %}>{{ t('role.' ~ r) }}: {{ t('role_does.' ~ r) }}</option>{% endfor %}</select></label>
+  <fieldset><legend>{{ t('users.orchards') }}</legend>{% for o in orchards %}<label class="tick"><input type="checkbox" name="orchard" value="{{ o.id }}">{{ o.name }}</label>{% else %}<p class="muted">{{ t('orchards.none') }}</p>{% endfor %}</fieldset>
+  <button class="primary">{{ t('users.create') }}</button>
+</form>
+{% endblock %}

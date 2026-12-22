@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.history') }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block main %}
+<div class="page wide">
+  <h1>{{ t('nav.history') }}</h1>
+  {% if not orchard %}<p class="muted">{{ t('empty.title') }}</p>{% else %}
+  {{ m.orchard_picker(orchards, orchard) }}
+
+  <section class="card">
+    <h2>{{ t('history.share') }}</h2>
+    <p class="muted">{{ t('history.share_help') }}</p>
+    <p class="legend"><span>{{ m.mark('red') }}{{ t('pin.red') }}</span><span>{{ m.mark('orange') }}{{ t('pin.orange') }}</span></p>
+    <ul class="scan-rows">
+      {% for s in scans %}
+      <li>
+        <div class="scan-when"><a href="{{ url_for('pages.map_page', orchard=orchard.id, scan=s.id) }}"><b>{{ day(s.started_at) }}</b></a><small><bdi>{{ clock(s.started_at) }}</bdi> · {{ tn('n.photos', s.photos) }} {{ m.simulated(s) }}</small></div>
+        <div class="scan-bars">
+          {% for pin, n in (('red', s.red), ('orange', s.orange)) %}
+          <div class="bar-line" title="{{ t('pin.' ~ pin) }}: {{ n }} / {{ s.photos }}"><svg class="bar {{ pin }}" aria-hidden="true"><rect height="14" width="{{ (100 * n / s.photos / top_share) | round(2) if s.photos and top_share else 0 }}%" rx="3"/></svg>
+            <span class="sr">{{ t('pin.' ~ pin) }}</span><b>{{ n }}</b> <bdi>{{ '%.1f' | format(100 * n / s.photos) if s.photos else 0 }}%</bdi></div>
+          {% endfor %}
+        </div>
+        <div class="scan-actions">
+          <a class="button small" href="{{ url_for('pages.photos', orchard=orchard.id, scan=s.id, show='all') }}">{{ m.icon('photos') }}{{ t('nav.photos') }}</a>
+          <a class="button small" href="{{ url_for('export.scan_csv', session_pk=s.id) }}">{{ m.icon('download') }}CSV</a>
+          {% if can('delete') %}
+          <details class="danger-zone"><summary>{{ m.icon('trash') }}{{ t('scan.delete') }}</summary>
+            <form method="post" action="{{ url_for('pages.delete_scan', session_pk=s.id) }}">{{ m.csrf() }}
+              <p>{{ t('scan.delete_ask') }}</p><button class="danger">{{ t('scan.delete_yes') }}</button></form></details>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card" id="compare">
+    <h2>{{ t('compare.title') }}</h2>
+    {% if scans | length < 2 %}<p class="muted">{{ t('compare.need_two') }}</p>{% else %}
+    <form method="get" class="picker" data-autosubmit>
+      <input type="hidden" name="orchard" value="{{ orchard.id }}">
+      <label>{{ t('compare.old') }}<select name="a">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == a.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select></label>
+      <label>{{ t('compare.new_scan') }}<select name="b">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == b.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select></label>
+      <noscript><button>{{ t('pick.show') }}</button></noscript>
+    </form>
+    <div class="compare">
+      <div class="compare-list">
+        {% for state in ('new', 'both', 'gone', 'not_scanned_before', 'not_rescanned') if groups[state] or state in ('new', 'both', 'gone') %}
+        <h3 class="state-{{ state }}"><span class="n">{{ groups[state] | length }}</span> {{ t('compare.' ~ state) }}</h3>
+        <p class="muted">{{ t('compare.' ~ state ~ '_help') }}</p>
+        {% if groups[state] %}<ul class="tags">{% for c in groups[state] %}{% set p = c.new or c.old %}
+          <li><a href="{{ url_for('pages.map_page', orchard=orchard.id, scan=(b.id if c.new else a.id)) }}#place={{ p.n }}">{{ m.mark(p.pin) }}{{ t('place.n', n=p.n) }}</a></li>{% endfor %}</ul>{% endif %}
+        {% endfor %}
+        <p class="aid">{{ t('compare.caution') }}</p>
+      </div>
+      <div class="map-wrap"><div id="map" dir="ltr" role="application" aria-label="{{ t('compare.title') }}"></div><p id="map-note" class="map-note" hidden></p></div>
+    </div>
+    <script type="application/json" id="page-data">{{ page_data | tojson }}</script>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{{ t('export.title') }}</h2>
+    <p>{{ t('export.help') }}</p>
+    <p class="button-row"><a class="button" href="{{ url_for('export.labels_csv', orchard=orchard.id) }}">{{ m.icon('download') }}{{ t('export.csv') }}</a>
+    <a class="button" href="{{ url_for('export.labels_zip', orchard=orchard.id) }}">{{ m.icon('download') }}{{ t('export.zip') }}</a></p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if orchard and scans | length > 1 %}
+<script src="{{ static('vendor/leaflet/leaflet.js') }}" defer></script>
+<script src="{{ static('js/mapbase.js') }}" defer></script>
+<script src="{{ static('js/compare.js') }}" defer></script>
+{% endif %}{% endblock %}

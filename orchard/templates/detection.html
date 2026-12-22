@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.review') if queue else t('photo.title') }}{% endblock %}
+{% block body_class %}leaf-page{% endblock %}
+{% block main %}
+<div class="page wide">
+  {% if queue %}
+  <div class="queue-bar">
+    <h1>{{ tn('n.todo', left) }}</h1>
+    <p class="keys">{{ t('review.keys') }}</p>
+    {% if next_id %}<a class="button" id="skip" href="{{ url_for('pages.review', orchard=queue, after=d.id) }}">{{ t('review.skip') }}{{ m.icon('next') }}</a>{% endif %}
+  </div>
+  {% else %}
+  <p><a class="button quiet" href="{{ url_for('pages.map_page', orchard=d.orchard_pk, scan=d.session_pk) }}">{{ m.icon('map') }}{{ t('photo.on_map') }}</a></p>
+  {% endif %}
+  {% include '_detection.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'settings_base.html' %}
+{% block settings %}
+<section class="card"><h2>{{ t('set.orchards') }}</h2><p>{{ t('orchards.help') }}</p>
+  <ul class="rows">{% for o in orchards %}<li><form method="post" class="button-row grow">{{ m.csrf() }}<input type="hidden" name="id" value="{{ o.id }}">
+    <label>{{ t('orchards.name') }} <small><bdi>{{ o.orchard_id }}</bdi> · {{ tn('n.scans', o.scans) }}</small><input name="name" required maxlength="100" value="{{ o.name }}"></label>
+    <button>{{ t('form.save') }}</button></form></li>{% else %}<li class="muted">{{ t('orchards.none') }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

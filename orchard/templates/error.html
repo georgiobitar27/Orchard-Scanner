@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}<div class="page"><div class="empty"><h1>{{ title }}</h1><p>{{ text }}</p>
+<p><a class="button primary" href="{{ url_for('pages.map_page') }}">{{ t('err.home') }}</a></p></div></div>{% endblock %}

@@ -1,0 +1,45 @@
+{# Small pieces used on several pages. Icons are drawn in place, so no icon font is needed. #}
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+{%- if name == 'map' %}<path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4Zm0 0v13m6-10v13"/>
+{%- elif name == 'review' %}<circle cx="12" cy="12" r="9"/><path d="M9.3 9.300a2.8 2.8 0 1 1 4 2.700c-.9.5-1.3 1-1.3 2M12 17.200v.1"/>
+{%- elif name == 'photos' %}<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.7"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/>
+{%- elif name == 'history' %}<path d="M4 20V10m5.5 10V4M15 20v-7m5 7V8"/>
+{%- elif name == 'advice' %}<path d="M5 19c0-9 5-14 15-14 0 10-5 15-13 14m-2 1c2-5 5-8 9-10"/>
+{%- elif name == 'settings' %}<path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>
+{%- elif name == 'upload' %}<path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+{%- elif name == 'back' %}<path d="M20 12H5m0 0 6-6m-6 6 6 6"/>
+{%- elif name == 'next' %}<path d="M4 12h15m0 0-6-6m6 6-6 6"/>
+{%- elif name == 'check' %}<path d="m5 12.5 4.5 4.500L19 7.5"/>
+{%- elif name == 'locate' %}<circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+{%- elif name == 'trash' %}<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+{%- elif name == 'logout' %}<path d="M14 4H5v16h9M10 12h11m0 0-4-4m4 4-4 4"/>
+{%- elif name == 'download' %}<path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{# Red and orange are never told apart by colour alone: scab is a diamond, review a circle. #}
+{% macro mark(pin) -%}
+<svg class="mark {{ pin or 'none' }}" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+{%- if pin == 'red' %}<path d="M10 1 19 10 10 19 1 10Z"/>
+{%- elif pin == 'orange' %}<circle cx="10" cy="10" r="8"/>
+{%- else %}<circle cx="10" cy="10" r="7"/>{% endif %}</svg>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{%- endmacro %}
+
+{% macro simulated(row) -%}{% if row.simulated %}<span class="badge sim" title="{{ t('sim.long') }}">{{ t('sim.short') }}</span>{% endif %}{%- endmacro %}
+
+{% macro logo() -%}
+<svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><circle cx="25" cy="7" r="5"/><circle cx="7" cy="25" r="5"/><path class="hot" d="m25 18.5 6.5 6.5-6.5 6.5-6.5-6.500Z"/><path class="way" d="M16 1v30"/></svg>
+{%- endmacro %}
+
+{% macro orchard_picker(orchards, current, extra={}) -%}
+<form method="get" class="picker" data-autosubmit>
+  <label>{{ t('pick.orchard') }}
+    <select name="orchard">{% for o in orchards %}<option value="{{ o.id }}"{% if current and o.id == current.id %} selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>
+  </label>
+  {{ caller() if caller else '' }}
+  <noscript><button>{{ t('pick.show') }}</button></noscript>
+</form>
+{%- endmacro %}

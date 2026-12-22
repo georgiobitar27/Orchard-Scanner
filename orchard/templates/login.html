@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('login.title') }}{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block main %}
+<div class="login">
+  <div class="login-art" aria-hidden="true">
+    <img src="{{ static('img/orchard.svg') }}" alt="">
+    <p>{{ t('login.promise') }}</p>
+  </div>
+  <form method="post" class="login-form">
+    {{ m.csrf() }}
+    <h1>{{ t('login.title') }}</h1>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label>{{ t('login.username') }}
+      <input name="username" id="username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64" value="{{ username or '' }}"{% if not username %} autofocus{% endif %}></label>
+    <label>{{ t('login.password') }}
+      <input name="password" id="password" type="password" dir="ltr" autocomplete="current-password" required maxlength="200"{% if username %} autofocus{% endif %}></label>
+    <button class="primary">{{ t('login.go') }}</button>
+    <p class="muted">{{ t('login.help') }}</p>
+    <p class="muted">{{ t('aid.short') }}</p>
+  </form>
+</div>
+{% endblock %}

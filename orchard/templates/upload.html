@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.upload') }}{% endblock %}
+{% block main %}
+<div class="page">
+  <h1>{{ t('upload.title') }}</h1>
+  <p>{{ t('upload.help', mb=max_mb) }}</p>
+  <form id="upload" class="card stack" action="{{ url_for('api.upload_scan') }}" data-max-mb="{{ max_mb }}">
+    <label class="drop" id="drop"><span class="drop-icon">{{ m.icon('upload') }}</span><b id="file-name">{{ t('upload.choose') }}</b>
+      <input type="file" name="file" id="file" accept=".zip,application/zip" required></label>
+    <button class="primary" id="send" disabled>{{ t('upload.send') }}</button>
+    <progress id="bar" max="100" value="0" hidden></progress>
+    <p id="upload-state" role="status"></p>
+  </form>
+  <noscript><p class="error">{{ t('state.noscript') }}</p></noscript>
+  <script type="application/json" id="page-data">{{ {'text': {'sending': t('upload.sending'), 'checking': t('upload.checking'), 'refused': t('upload.refused'), 'lost': t('upload.lost'), 'big': t('upload.big', mb=max_mb), 'stored': t('upload.stored'), 'again': t('upload.again')}, 'map': url_for('pages.map_page')} | tojson }}</script>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ static('js/upload.js') }}" defer></script>{% endblock %}

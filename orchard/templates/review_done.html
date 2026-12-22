@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.review') }}{% endblock %}
+{% block main %}
+<div class="page"><div class="empty">
+  <img src="{{ static('img/orchard.svg') }}" alt="">
+  <h1>{{ t('review.done') }}</h1><p>{{ t('review.done_long') }}</p>
+  <p><a class="button primary" href="{{ url_for('pages.map_page') }}">{{ m.icon('map') }}{{ t('nav.map') }}</a>
+  <a class="button" href="{{ url_for('pages.photos', show='confirmed') }}">{{ t('review.see') }}</a></p>
+</div></div>
+{% endblock %}

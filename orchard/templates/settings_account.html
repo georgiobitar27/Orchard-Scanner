@@ -1,0 +1,16 @@
+{% extends 'settings_base.html' %}
+{% block settings %}
+<section class="card">
+  <h2>{{ user.display_name }}</h2>
+  <p class="muted"><bdi>{{ user.username }}</bdi> · {{ t('role.' ~ user.role) }}</p>
+  {% if user.must_change_password %}<p class="aid big">{{ t('pw.must') }}</p>{% endif %}
+  <h3>{{ t('pw.title') }}</h3>
+  <form method="post" class="stack narrow">{{ m.csrf() }}
+    <input type="hidden" name="username" value="{{ user.username }}" autocomplete="username">
+    <label>{{ t('pw.current') }}<input type="password" name="current" dir="ltr" autocomplete="current-password" required></label>
+    <label>{{ t('pw.new') }}<input type="password" name="new" dir="ltr" autocomplete="new-password" minlength="10" maxlength="200" required><small>{{ t('pw.rule') }}</small></label>
+    <label>{{ t('pw.again') }}<input type="password" name="again" dir="ltr" autocomplete="new-password" minlength="10" maxlength="200" required></label>
+    <button class="primary">{{ t('pw.go') }}</button>
+  </form>
+</section>
+{% endblock %}

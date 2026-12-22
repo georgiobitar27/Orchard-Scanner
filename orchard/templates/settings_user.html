@@ -1,0 +1,14 @@
+{% extends 'settings_base.html' %}
+{% block settings %}
+<form method="post" class="card stack narrow">{{ m.csrf() }}
+  <h2>{{ u.display_name }} <small class="muted"><bdi>{{ u.username }}</bdi></small></h2>
+  <label>{{ t('users.name') }}<input name="display_name" required maxlength="80" value="{{ u.display_name }}"></label>
+  <label>{{ t('users.role') }}<select name="role"{% if u.id == user.id %} disabled{% endif %}>{% for r in roles %}<option value="{{ r }}"{% if u.role == r %} selected{% endif %}>{{ t('role.' ~ r) }}: {{ t('role_does.' ~ r) }}</option>{% endfor %}</select></label>
+  <fieldset><legend>{{ t('users.orchards') }}</legend>{% for o in orchards %}<label class="tick"><input type="checkbox" name="orchard" value="{{ o.id }}"{% if o.id in access %} checked{% endif %}>{{ o.name }}</label>{% else %}<p class="muted">{{ t('orchards.none') }}</p>{% endfor %}</fieldset>
+  <label class="tick"><input type="checkbox" name="active" value="1"{% if u.active %} checked{% endif %}{% if u.id == user.id %} disabled{% endif %}>{{ t('users.active') }}</label>
+  {% if u.id == user.id %}<p class="muted">{{ t('users.self') }}</p>{% endif %}
+  <p class="button-row"><button class="primary" name="do" value="save">{{ t('form.save') }}</button>
+  {% if u.id != user.id %}<button name="do" value="reset">{{ t('users.reset') }}</button>{% endif %}
+  <a class="button quiet" href="{{ url_for('admin.users') }}">{{ t('form.cancel') }}</a></p>
+</form>
+{% endblock %}

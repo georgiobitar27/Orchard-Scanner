@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.photos') }}{% endblock %}
+{% block main %}
+<div class="page wide">
+  <h1>{{ t('nav.photos') }}</h1>
+  {% if not orchard %}<p class="muted">{{ t('empty.title') }}</p>{% else %}
+  {% call m.orchard_picker(orchards, orchard) %}
+  <label>{{ t('pick.scan') }}
+    <select name="scan"><option value="">{{ t('pick.all_scans') }}</option>{% for s in scans %}<option value="{{ s.id }}"{% if scan and s.id == scan.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select></label>
+  <input type="hidden" name="show" value="{{ show }}">
+  {% endcall %}
+  <nav class="chips" aria-label="{{ t('map.filter') }}">
+    {% for name in filters %}<a class="chip" href="{{ url_for('pages.photos', orchard=orchard.id, scan=scan.id if scan else none, show=name) }}"{% if name == show %} aria-current="true"{% endif %}>
+      {%- if name in ('scab', 'review') %}{{ m.mark('red' if name == 'scab' else 'orange') }}{% endif %}{{ t('show.' ~ name) }} <b>{{ counts[name] }}</b></a>{% endfor %}
+  </nav>
+  {% if items %}
+  <ul class="grid">
+    {% for d in items %}
+    <li><a href="{{ url_for('pages.detection', detection_id=d.id) }}">
+      {% if d.image_path %}<img src="{{ url_for('api.photo_small', frame_pk=d.frame_pk) }}" alt="" loading="lazy" width="320" height="240">
+      {% else %}<span class="no-photo">{{ t('photo.deleted' if d.image_deleted_at else 'photo.none') }}</span>{% endif %}
+      <span class="grid-text">{{ m.mark(d.pin) }}<span><b>{{ t('class.' ~ d['class']) }}</b> <bdi>{{ pct(d.confidence) }}</bdi>
+        <small>{{ day(d.captured_at) }}, <bdi>{{ clock(d.captured_at) }}</bdi>{% if d.feedback %} · {{ t('feedback.' ~ d.feedback) }}{% endif %}{% if d.lat is none %} · {{ t('fact.no_gps') }}{% endif %}</small></span></span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% if pages > 1 %}
+  <nav class="pager">
+    {% if page > 1 %}<a class="button" href="{{ url_for('pages.photos', orchard=orchard.id, scan=scan.id if scan else none, show=show, page=page-1) }}">{{ m.icon('back') }}{{ t('page.prev') }}</a>{% endif %}
+    <span>{{ t('page.of', a=page, b=pages) }}</span>
+    {% if page < pages %}<a class="button" href="{{ url_for('pages.photos', orchard=orchard.id, scan=scan.id if scan else none, show=show, page=page+1) }}">{{ t('page.next') }}{{ m.icon('next') }}</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}<p class="empty-line">{{ t('photos.none') }}</p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

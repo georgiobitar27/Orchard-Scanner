@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.advice') }}{% endblock %}
+{% block main %}
+<div class="page">
+  <h1>{{ t('nav.advice') }}</h1>
+  <p class="aid big">{{ t('aid.long') }}</p>
+  {% for x in items %}
+  <section class="card">
+    <h2>{{ m.mark('red' if x.name == 'scab' else 'orange') }}{{ t('class.' ~ x.name) }}</h2>
+    <h3>{{ t('advice.looks') }}</h3><p>{{ x['description_' ~ lang] }}</p>
+    <h3>{{ t('advice.do') }}</h3>
+    {% if x['advice_' ~ lang] %}
+    <p class="prose">{{ x['advice_' ~ lang] }}</p>
+    <p class="muted">{{ t('advice.by', who=x.editor, role=t('role.' ~ x.editor_role), when=day(x.updated_at)) }}</p>
+    {% else %}
+    <p class="placeholder">{{ t('advice.placeholder') }}</p>
+    {% endif %}
+    {% if x.source %}<p class="muted">{{ t('advice.source') }}: <bdi>{{ x.source }}</bdi></p>{% endif %}
+    {% if can('edit_advice') %}<a class="button" href="{{ url_for('pages.edit_advice', name=x.name) }}">{{ t('advice.edit') }}</a>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
