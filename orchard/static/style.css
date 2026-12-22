@@ -176,6 +176,7 @@ progress { height: 14px; accent-color: var(--leaf); }
   #place-view { position: fixed; inset: 0; z-index: 1400; overflow-y: auto; background: #fff; padding: 6px 16px 40px; } .place-bar { position: sticky; top: -6px; z-index: 2; background: #fff; margin-inline: -16px; padding: 5px 12px; border-bottom: 1px solid var(--line); }
   #place-view .photo { margin-inline: -16px; border-radius: 0; } .photo img { max-height: 52svh; }
   .picker select { padding-inline: 9px 2px; font-size: .95rem; }
+  .page .picker label { flex-basis: 170px; max-width: none; }
   .keys { display: none; } .scan-rows li { grid-template-columns: 1fr; } .compare { grid-template-columns: 1fr; } .compare .map-wrap { height: 60svh; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } .facts div { grid-template-columns: 6.5em 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
