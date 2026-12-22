@@ -1,0 +1,6 @@
+# What the dashboard needs to run (see docs/plan.md for why each one is here)
+Flask>=3.1,<4
+Pillow>=12
+cheroot>=11
+cryptography>=46
+tzdata

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+map_keys.json
+*.db
+uploads/
+scans/
+*.pt
+
+# Everything the running dashboard stores: database, photos, secret key, certificates
+instance/

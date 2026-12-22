@@ -1,0 +1,57 @@
+:root {
+  --green: #1f4d2c;
+  --red: #c0392b;
+  --orange: #e08e2b;
+  --muted: #5f6f63;
+  --line: #d5ddd4;
+  --tint: #eef3ec;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #1b2a1f; }
+body { display: flex; flex-direction: column; }
+
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  padding: 10px 16px; background: var(--green); color: #fff;
+}
+header h1 { margin: 0 12px 0 0; font-size: 20px; font-family: Cambria, Georgia, serif; }
+header label { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+header select, header input[type=number] { font: inherit; font-size: 14px; padding: 3px 6px; border-radius: 4px; border: 0; }
+header input[type=number] { width: 70px; }
+.button { background: #fff; color: var(--green); padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+
+main { flex: 1; display: flex; min-height: 0; }
+aside { width: 320px; overflow-y: auto; border-right: 1px solid var(--line); padding: 12px 14px; }
+aside h2 { font-size: 15px; margin: 16px 0 6px; color: var(--green); }
+#map { flex: 1; }
+
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat { background: var(--tint); border-radius: 6px; padding: 8px 10px; }
+.stat b { display: block; font-size: 22px; font-family: Cambria, Georgia, serif; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat.red b { color: var(--red); }
+.stat.orange b { color: var(--orange); }
+
+#pin-list { list-style: none; margin: 0; padding: 0; }
+#pin-list li { display: flex; gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14px; }
+#pin-list li:hover { background: var(--tint); }
+#pin-list li small { color: var(--muted); display: block; }
+
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; flex: none; }
+.dot.red { background: var(--red); }
+.dot.orange { background: var(--orange); }
+
+.popup img { width: 240px; max-height: 200px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 6px; }
+.popup h3 { margin: 0 0 4px; font-size: 15px; }
+.popup p { margin: 4px 0; font-size: 13px; }
+.popup .meta { color: var(--muted); }
+.popup .actions { display: flex; gap: 6px; margin-top: 8px; }
+.popup button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.popup button.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+#toast {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  background: #1b2a1f; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px;
+  opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 1000;
+}
+#toast.show { opacity: 1; }
