@@ -87,7 +87,8 @@ function makeMap(data) {
     layer.on("tileload", () => { loaded += 1; });
     layer.on("tileerror", () => { failed += 1; });
     // "load" means every visible tile is finished, also the failed ones. Zoomed in, that can be one single tile.
-    layer.on("load", () => {
+    // setTimeout: Leaflet is still busy with this layer here, so it is removed a moment later.
+    layer.on("load", () => setTimeout(() => {
       if (loaded || !failed || !map.hasLayer(layer)) return;
       map.removeLayer(layer);
       automatic = true;
@@ -95,7 +96,7 @@ function makeMap(data) {
       automatic = false;
       note.textContent = data.text["map.no_tiles"];
       note.hidden = false;
-    });
+    }));
   }
   return map;
 }
