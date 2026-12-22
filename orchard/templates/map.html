@@ -16,7 +16,7 @@
     <div id="list-view">
       {% call m.orchard_picker(orchards, orchard) %}
       <label>{{ t('pick.scan') }}
-        <select name="scan">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == scan.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select>
+        <select name="scan">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == scan.id %} selected{% endif %}>{{ picker(s.started_at) }}</option>{% endfor %}</select>
       </label>
       {% endcall %}
       <div class="headline" aria-live="polite">

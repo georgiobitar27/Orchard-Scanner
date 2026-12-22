@@ -63,3 +63,7 @@ def test_language_is_chosen_from_the_browser_and_kept_after_login(app):
     b.post("/language", {"lang": "ar", "next": "/login"})
     b.login("grower")
     assert 'dir="rtl"' in b.get("/advice").text
+    b.post("/logout")
+    assert 'dir="rtl"' in b.get("/login").text
+    b.login("expert")  # someone else on the same phone keeps their own language
+    assert 'dir="ltr"' in b.get("/advice").text

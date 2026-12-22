@@ -192,7 +192,7 @@ def login():
         return render_template("login.html", error=t("login.wrong"), username=username), 401
 
     db.execute("DELETE FROM login_failure WHERE username = ? AND address = ?", (username, address))
-    lang = session.get("lang")
+    lang = session.get("lang") if session.get("lang_picked") else None
     session.clear()  # a fresh session, so a cookie planted before login is worthless
     session.permanent = True
     session["uid"], session["ver"] = user["id"], user["login_version"]
@@ -204,7 +204,9 @@ def login():
 
 @bp.post("/logout")
 def logout():
+    lang = g.user["lang"]
     session.clear()
+    session["lang"] = lang  # the login page stays in the language they were reading
     return redirect(url_for("auth.login"))
 
 
@@ -213,6 +215,7 @@ def set_language():
     lang = request.form.get("lang")
     if lang not in ("en", "ar"):
         abort(400)
+    session["lang_picked"] = g.user is None  # picked on the login page: becomes the account's language
     if g.user:
         get_db().execute("UPDATE user SET lang = ? WHERE id = ?", (lang, g.user["id"]))
     session["lang"] = lang

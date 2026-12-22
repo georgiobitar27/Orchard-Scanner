@@ -55,7 +55,8 @@ def create_app(data_dir=None, **config):
     app.register_error_handler(HTTPException, http_error)
     app.register_error_handler(Exception, server_error)
     app.context_processor(template_values)
-    app.jinja_env.globals.update(t=i18n.t, tn=i18n.tn, day=i18n.day, clock=i18n.clock, pct=i18n.pct, limit=i18n.limit,
+    app.jinja_env.globals.update(t=i18n.t, tn=i18n.tn, day=i18n.day, clock=i18n.clock, when=i18n.when,
+                                 picker=i18n.picker, pct=i18n.pct, limit=i18n.limit,
                                  can=auth.can, csrf_token=auth.csrf_token, static=static, why_key=why_key,
                                  result_key=result_key)
     logging.getLogger("PIL").setLevel(logging.WARNING)

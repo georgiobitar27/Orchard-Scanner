@@ -3,7 +3,7 @@ import re
 import time
 
 import pytest
-from conftest import PASSWORD, Browser
+from conftest import PASSWORD, REAL_HASH, Browser
 
 
 def test_no_default_accounts(tmp_path):
@@ -15,6 +15,7 @@ def test_no_default_accounts(tmp_path):
 def test_passwords_are_hashed(con):
     hashes = [r[0] for r in con.execute("SELECT password_hash FROM user")]
     assert all(h.startswith("scrypt:") and PASSWORD not in h for h in hashes) and len(set(hashes)) == len(hashes)
+    assert REAL_HASH(PASSWORD).startswith("scrypt:32768:8:1$")  # full strength outside the tests
 
 
 def test_wrong_logins_look_the_same_and_are_limited(browser, app, con):

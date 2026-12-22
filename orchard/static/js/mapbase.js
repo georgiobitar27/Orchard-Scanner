@@ -55,7 +55,7 @@ function smallPin(lat, lon, pin) {
 
 function makeMap(data) {
   const note = document.getElementById("map-note");
-  const map = L.map("map", { maxZoom: 21, preferCanvas: true, zoomControl: false }).setView([33.9, 35.8], 9);
+  const map = L.map("map", { maxZoom: 21, preferCanvas: true, zoomControl: false, zoomSnap: 0.25, zoomDelta: 1 }).setView([33.9, 35.8], 9);
   map.attributionControl.setPrefix("Leaflet");
   L.control.zoom({ position: "topright" }).addTo(map);
   L.control.scale({ imperial: false, position: "bottomright" }).addTo(map);
@@ -73,8 +73,10 @@ function makeMap(data) {
   const saved = localStorage.getItem("map-layer");
   const start = layers[saved] ? saved : data.layers[0].id;
   layers[start].layer.addTo(map);
+  let automatic = false;
   map.on("baselayerchange", (e) => {
     note.hidden = true;
+    if (automatic) return; // a lost connection is not the person's choice: do not remember it
     localStorage.setItem("map-layer", Object.keys(layers).find((id) => layers[id].layer === e.layer));
   });
 
@@ -83,11 +85,14 @@ function makeMap(data) {
     if (!layer.getTileUrl) continue;
     let loaded = 0, failed = 0;
     layer.on("tileload", () => { loaded += 1; });
-    layer.on("tileerror", () => {
-      failed += 1;
-      if (loaded || failed < 4 || !map.hasLayer(layer)) return;
+    layer.on("tileerror", () => { failed += 1; });
+    // "load" means every visible tile is finished, also the failed ones. Zoomed in, that can be one single tile.
+    layer.on("load", () => {
+      if (loaded || !failed || !map.hasLayer(layer)) return;
       map.removeLayer(layer);
+      automatic = true;
       layers.plan.layer.addTo(map);
+      automatic = false;
       note.textContent = data.text["map.no_tiles"];
       note.hidden = false;
     });

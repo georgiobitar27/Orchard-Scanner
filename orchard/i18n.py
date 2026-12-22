@@ -82,6 +82,7 @@ TEXT = {
     "map.all_clear": ("The model flagged nothing in this scan. That does not prove the orchard is healthy.",
                       "لم يُشِر النموذج إلى أي شيء في هذه الجولة. هذا لا يثبت أن البستان سليم."),
     "map.filtered": ("Both kinds are hidden. Switch one on to see places.", "النوعان مخفيان. فعّل أحدهما لرؤية الأماكن."),
+    "map.more": ("Show {n} more ({left} left)", "عرض {n} أخرى (بقي {left})"),
     "map.nogps_link": ("See them", "عرضها"),
     "place.n": ("Place {n}", "المكان {n}"),
     "place.why": ("{flagged} of {photos} photos taken here were flagged", "أُشير إلى {flagged} من أصل {photos} صور التُقطت هنا"),
@@ -91,6 +92,7 @@ TEXT = {
     "strip.help": ("One row per camera. Tap a mark to open the photo.", "صف لكل كاميرا. المس علامة لفتح الصورة."),
 
     # one photo
+    "photo.failed": ("This photo could not be loaded.", "تعذّر تحميل هذه الصورة."),
     "photo.title": ("Photo", "الصورة"), "photo.alt": ("Leaf photo taken by the wearable", "صورة ورقة التقطها الجهاز"),
     "photo.none": ("The wearable sent no photo for this result.", "لم يرسل الجهاز صورة لهذه النتيجة."),
     "photo.deleted": ("This photo was deleted.", "حُذفت هذه الصورة."), "photo.blurred": ("Blurred photo", "صورة غير واضحة"),
@@ -315,3 +317,15 @@ def day(utc_text):
 
 def clock(utc_text, seconds=False):
     return local(utc_text).strftime("%H:%M:%S" if seconds else "%H:%M")
+
+
+def when(utc_text, seconds=False):
+    comma = "، " if current_lang() == "ar" else ", "
+    return f"{day(utc_text)}{comma}{clock(utc_text, seconds)}"
+
+
+def picker(utc_text):
+    """Date for a narrow drop-down. Lebanese month names are long, so Arabic uses numbers."""
+    if current_lang() == "ar":
+        return local(utc_text).strftime("%d/%m/%Y · %H:%M")
+    return f"{day(utc_text)} · {clock(utc_text)}"

@@ -40,7 +40,7 @@
     </form>
 
     <dl class="facts">
-      <div><dt>{{ t('fact.time') }}</dt><dd>{{ day(d.captured_at) }}, <bdi>{{ clock(d.captured_at, seconds=true) }}</bdi></dd></div>
+      <div><dt>{{ t('fact.time') }}</dt><dd>{{ when(d.captured_at, seconds=true) }}</dd></div>
       <div><dt>{{ t('fact.camera') }}</dt><dd>{{ t('camera.' ~ d.camera) }}</dd></div>
       <div><dt>{{ t('fact.place') }}</dt><dd>
         {%- if d.lat is not none %}<bdi dir="ltr">{{ '%.5f, %.5f' | format(d.lat, d.lon) }}</bdi><small>{{ t('fact.place_note.' ~ d.camera) }}</small>

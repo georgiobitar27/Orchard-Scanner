@@ -19,6 +19,8 @@
   let trackDrawn = false;
   let me = null;         // own position, never sent to the server
   let nearestFirst = false;
+  const BATCH = 60;      // a two-hour scan can have 1,000 places: number the strongest, show the rest as small pins
+  let limit = BATCH;
 
   // ---------------------------------------------------------------- loading
   async function load(first) {
@@ -74,7 +76,8 @@
   }
 
   function render() {
-    const places = visiblePlaces();
+    const all = visiblePlaces();
+    const places = all.slice(0, limit);
     tagLayer.clearLayers();
     pinLayer.clearLayers();
     markers.clear();
@@ -92,6 +95,11 @@
         me ? App.el("small", { className: "away" }, awayText(p.away)) : null);
       const button = App.el("button", { type: "button", className: "place", onclick: () => go(p.n) }, tagSvg(p.n, p.pin, { done: p.done }), words, picture);
       rows.push(App.el("li", {}, button));
+    }
+    if (all.length > limit) {
+      const more = App.el("button", { type: "button", onclick: () => { limit += BATCH; render(); } },
+        App.fill(text["map.more"], { n: Math.min(BATCH, all.length - limit), left: all.length - limit }));
+      rows.push(App.el("li", { className: "more" }, more));
     }
     $("places").replaceChildren(...rows);
 
@@ -236,7 +244,7 @@
       $("panel").scrollTop = 0;
     } catch {
       const retry = App.el("button", { type: "button", textContent: text["map.retry"], onclick: showPhoto });
-      leaf.replaceChildren(App.el("p", { className: "note" }, text["map.failed"]), retry);
+      leaf.replaceChildren(App.el("p", { className: "note" }, text["photo.failed"]), retry);
     } finally {
       leaf.removeAttribute("aria-busy");
     }

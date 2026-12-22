@@ -3,7 +3,7 @@ from flask import Blueprint, abort, current_app, g, request, send_file, url_for
 
 from . import auth, images, places, queries, scan_import
 from .db import get_db, get_setting, get_threshold, log, now_utc
-from .i18n import clock, day, pct, t, tn
+from .i18n import clock, pct, t, tn, when
 
 bp = Blueprint("api", __name__)
 
@@ -80,7 +80,7 @@ def map_data(session_pk):
     return {
         "threshold": get_threshold(),
         "red": sum(p["pin"] == "red" for p in pins), "orange": sum(p["pin"] == "orange" for p in pins),
-        "sub": t("map.sub", photos=tn("n.photos", len(frames)), when=f"{day(scan['started_at'])}, {clock(scan['started_at'])}"),
+        "sub": t("map.sub", photos=tn("n.photos", len(frames)), when=when(scan["started_at"])),
         "places": out,
         "pins": [[p["id"], round(p["lat"], 7), round(p["lon"], 7), p["pin"], place_of[p["id"]]]
                  for p in pins if p["lat"] is not None],

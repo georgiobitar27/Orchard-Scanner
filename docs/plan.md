@@ -11,7 +11,7 @@ records the decisions instead of waiting for approval.
 | Images | Files under `instance/uploads/<number>/` | Named by the server, never by the uploader |
 | Map | Leaflet 1.9.4, stored in the repo | No CDN: works on a hotspot, and no third party can change the script |
 | Web server | cheroot | Pure Python, runs on Windows, and speaks TLS itself (Waitress does not) |
-| Certificate | cryptography | Makes a private CA and server certificate for use on a home network |
+| Certificate | cryptography | Makes a self-signed certificate for a home network; the Pi trusts exactly that file |
 | Font | Readex Pro, stored in the repo | One family drawn for both Arabic and Latin, made for legibility |
 
 There is no JavaScript build step, no ORM and no form library.

@@ -51,7 +51,7 @@ def map_layers():
 
 def _map_text():
     keys = ("map.plan", "map.no_tiles", "map.no_position", "map.accuracy", "map.away", "map.away_km", "map.failed",
-            "map.retry", "map.all_clear", "map.filtered", "map.nogps_link", "place.n", "place.photo_of", "answer.lost",
+            "map.retry", "map.all_clear", "map.filtered", "map.nogps_link", "map.more", "photo.failed", "place.n", "place.photo_of", "answer.lost",
             "pin.red", "pin.orange", "lane.chest_left", "lane.chest_right", "lane.head")
     text = {k: t(k) for k in keys}
     text["n.places"] = PLURAL["n.places"][LANGS.index(current_lang())]
@@ -181,7 +181,7 @@ def history():
         for s in (a, b):
             frames = queries.session_detections(s["id"])
             sides += [places.group([f for f in frames if f["pin"]], frames), frames]
-        changes = places.compare(*sides)
+        changes = sorted(places.compare(*sides), key=lambda c: (c["new"] or c["old"])["n"])
         groups = {k: [c for c in changes if c["state"] == k]
                   for k in ("new", "both", "gone", "not_scanned_before", "not_rescanned")}
         values |= {"a": a, "b": b, "groups": groups, "page_data": {

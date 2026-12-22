@@ -6,7 +6,7 @@
   {% if not orchard %}<p class="muted">{{ t('empty.title') }}</p>{% else %}
   {% call m.orchard_picker(orchards, orchard) %}
   <label>{{ t('pick.scan') }}
-    <select name="scan"><option value="">{{ t('pick.all_scans') }}</option>{% for s in scans %}<option value="{{ s.id }}"{% if scan and s.id == scan.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select></label>
+    <select name="scan"><option value="">{{ t('pick.all_scans') }}</option>{% for s in scans %}<option value="{{ s.id }}"{% if scan and s.id == scan.id %} selected{% endif %}>{{ picker(s.started_at) }}</option>{% endfor %}</select></label>
   <input type="hidden" name="show" value="{{ show }}">
   {% endcall %}
   <nav class="chips" aria-label="{{ t('map.filter') }}">
@@ -20,7 +20,7 @@
       {% if d.image_path %}<img src="{{ url_for('api.photo_small', frame_pk=d.frame_pk) }}" alt="" loading="lazy" width="320" height="240">
       {% else %}<span class="no-photo">{{ t('photo.deleted' if d.image_deleted_at else 'photo.none') }}</span>{% endif %}
       <span class="grid-text">{{ m.mark(d.pin) }}<span><b>{{ t('class.' ~ d['class']) }}</b> <bdi>{{ pct(d.confidence) }}</bdi>
-        <small>{{ day(d.captured_at) }}, <bdi>{{ clock(d.captured_at) }}</bdi>{% if d.feedback %} · {{ t('feedback.' ~ d.feedback) }}{% endif %}{% if d.lat is none %} · {{ t('fact.no_gps') }}{% endif %}</small></span></span>
+        <small>{{ when(d.captured_at) }}{% if d.feedback %} · {{ t('feedback.' ~ d.feedback) }}{% endif %}{% if d.lat is none %} · {{ t('fact.no_gps') }}{% endif %}</small></span></span>
     </a></li>
     {% endfor %}
   </ul>

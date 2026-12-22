@@ -40,8 +40,8 @@
     {% if scans | length < 2 %}<p class="muted">{{ t('compare.need_two') }}</p>{% else %}
     <form method="get" class="picker" data-autosubmit>
       <input type="hidden" name="orchard" value="{{ orchard.id }}">
-      <label>{{ t('compare.old') }}<select name="a">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == a.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select></label>
-      <label>{{ t('compare.new_scan') }}<select name="b">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == b.id %} selected{% endif %}>{{ day(s.started_at) }} · {{ clock(s.started_at) }}</option>{% endfor %}</select></label>
+      <label>{{ t('compare.old') }}<select name="a">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == a.id %} selected{% endif %}>{{ picker(s.started_at) }}</option>{% endfor %}</select></label>
+      <label>{{ t('compare.new_scan') }}<select name="b">{% for s in scans %}<option value="{{ s.id }}"{% if s.id == b.id %} selected{% endif %}>{{ picker(s.started_at) }}</option>{% endfor %}</select></label>
       <noscript><button>{{ t('pick.show') }}</button></noscript>
     </form>
     <div class="compare">

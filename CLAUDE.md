@@ -41,4 +41,14 @@ Flask, Leaflet, server-rendered pages with plain JavaScript, no build step. Geor
 - Do not commit personal data: no grower's name, no real orchard coordinates.
 
 ## Commands
-Fill in once they exist: setup, run, test.
+Setup, once:
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe manage.py demo          # demo accounts + both samples; logins land in instance/demo-logins.txt
+```
+- Run: `.\.venv\Scripts\python.exe manage.py run` (http://127.0.0.1:5000), or `run --lan` for phones and the Pi (HTTPS, port 5443)
+- Test: `.\.venv\Scripts\python.exe -m pytest`, or `powershell -ExecutionPolicy Bypass -File tools\run_tests.ps1` (all files at once, about 5 s)
+- First real account: `.\.venv\Scripts\python.exe manage.py create-admin`
+- Start over: stop the server, delete `instance/` (database, photos, keys), run `demo` or `create-admin` again
+- Code map and decisions: `README.md`, `docs/plan.md`. New text goes in `orchard/i18n.py`, always in both languages.

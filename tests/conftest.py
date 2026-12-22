@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
+from werkzeug.security import generate_password_hash
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -16,6 +17,13 @@ from orchard import auth, create_app, db  # noqa: E402
 
 PASSWORD = "walnut-river-42"  # test accounts only
 TOKENS = {"wearable-01": "test-token-one", "wearable-02": "test-token-two"}
+
+
+# The same algorithm with a low cost, for test accounts only: logging in hundreds of times at
+# full strength would take most of the run. test_accounts.py checks the real strength.
+REAL_HASH = auth.hash_password
+auth.hash_password = lambda p: generate_password_hash(p, method="scrypt:1024:8:1")
+auth._DUMMY_HASH = auth.hash_password("nobody")
 
 
 @pytest.fixture(scope="session")
